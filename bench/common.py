@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import platform
 import subprocess
 import time
@@ -50,23 +49,59 @@ def detect_env() -> dict[str, Any]:
     }
 
 
+def _normalize_engine_info(base_url: str, raw: dict[str, Any]) -> dict[str, Any]:
+    norm: dict[str, Any] = {"base_url": base_url, "engine_version": None, "served_model": None}
+    v = raw.get("/version")
+    if isinstance(v, dict):
+        text = v.get("text")
+        if isinstance(text, str) and text.strip():
+            norm["engine_version"] = text.strip()[:200]
+        if isinstance(v.get("version"), str):
+            norm["engine_version"] = v["version"]
+    models = raw.get("/v1/models")
+    if isinstance(models, dict):
+        # raw stores status/text; try parse text
+        text = models.get("text")
+        if isinstance(text, str):
+            try:
+                obj = json.loads(text)
+                data = obj.get("data", []) if isinstance(obj, dict) else []
+                if data and isinstance(data[0], dict):
+                    norm["served_model"] = data[0].get("id")
+                    norm.setdefault("model_info", data[0])
+            except Exception:
+                pass
+    for key in ["/get_model_info", "/get_server_info", "/server_info"]:
+        val = raw.get(key)
+        if isinstance(val, dict):
+            norm[key.lstrip("/")] = val
+            for k in ["version", "engine_version", "vllm_version", "sglang_version"]:
+                if val.get(k):
+                    norm["engine_version"] = str(val.get(k))
+    return norm
+
+
 def detect_engine(base_url: str, timeout: int = 10) -> dict[str, Any]:
-    info: dict[str, Any] = {"base_url": base_url}
+    raw: dict[str, Any] = {"base_url": base_url}
     for path in ["/version", "/v1/models", "/health", "/metrics"]:
         try:
             r = requests.get(base_url.rstrip("/") + path, timeout=timeout)
-            info[path] = {"status": r.status_code, "text": r.text[:2000]}
+            raw[path] = {"status": r.status_code, "text": r.text[:2000]}
         except Exception as e:
-            info[path] = {"error": str(e)}
-    # vLLM often exposes version in /version or /v1/models; SGLang in /get_model_info
+            raw[path] = {"error": str(e)}
     for path in ["/get_model_info", "/get_server_info", "/server_info"]:
         try:
             r = requests.get(base_url.rstrip("/") + path, timeout=timeout)
             if r.ok:
-                info[path] = r.json()
+                try:
+                    raw[path] = r.json()
+                except Exception:
+                    raw[path] = {"status": r.status_code, "text": r.text[:2000]}
         except Exception:
             pass
-    return info
+    out = _normalize_engine_info(base_url, raw)
+    out["raw"] = raw
+    return out
 
 
 def write_json(path: str | Path, data: Any) -> None:
@@ -144,17 +179,16 @@ def stream_chat_metrics(base_url: str, model: str, prompt: str, max_tokens: int,
         "chunk_itl_mean_s": sum(itls) / len(itls) if itls else None,
         "finish_reason": finish_reason,
         "usage": usage,
-        "itl_method": "chunk_timestamps",  # chunks != tokens; treat as proxy unless token timestamps available
+        "itl_method": "chunk_timestamps_proxy",
     }
     if usage:
         pt = usage.get("prompt_tokens")
         ct = usage.get("completion_tokens")
-        out["prompt_tokens"] = pt
-        out["completion_tokens"] = ct
+        out["prompt_tokens_server"] = pt
+        out["completion_tokens_server"] = ct
         if ttft is not None and ct:
-            # Approx decode time excludes TTFT; coarse, not per-token generation interval.
             decode_s = max(t1 - t0 - ttft, 0.0)
-            out["decode_tps"] = ct / decode_s if decode_s > 0 else None
+            out["decode_tps_approx"] = ct / decode_s if decode_s > 0 else None
             out["decode_itl_s_approx"] = decode_s / ct if ct > 0 else None
             out["itl_approx_method"] = "total_decode_time/completion_tokens"
     return out
@@ -196,27 +230,20 @@ def load_tokenizer(model_name: str):
 
 
 def build_prompt_to_token_count(tokenizer, target_tokens: int, seed: int) -> tuple[str, int]:
-    # Deterministic random token IDs from vocab; decode to text; then trim/pad by re-encoding.
     import random
     rnd = random.Random(seed)
     vocab_size = len(tokenizer)
-    # Avoid special tokens where possible.
     special = set(getattr(tokenizer, "all_special_ids", []) or [])
-    candidates = [i for i in range(vocab_size) if i not in special]
-    if not candidates:
-        candidates = list(range(vocab_size))
-    # Oversample then trim to exact token count.
+    candidates = [i for i in range(vocab_size) if i not in special] or list(range(vocab_size))
     ids = [candidates[rnd.randrange(len(candidates))] for _ in range(max(8, target_tokens + 8))]
     text = tokenizer.decode(ids, skip_special_tokens=True)
     enc = tokenizer.encode(text, add_special_tokens=False)
-    if len(enc) < target_tokens:
-        # Extend with more random ids until enough.
-        while len(enc) < target_tokens:
-            extra = [candidates[rnd.randrange(len(candidates))] for _ in range(target_tokens - len(enc) + 8)]
-            text = text + " " + tokenizer.decode(extra, skip_special_tokens=True)
-            enc = tokenizer.encode(text, add_special_tokens=False)
+    while len(enc) < target_tokens:
+        extra = [candidates[rnd.randrange(len(candidates))] for _ in range(target_tokens - len(enc) + 8)]
+        text = text + " " + tokenizer.decode(extra, skip_special_tokens=True)
+        enc = tokenizer.encode(text, add_special_tokens=False)
     enc = enc[:target_tokens]
     prompt = tokenizer.decode(enc, skip_special_tokens=True)
     actual = len(tokenizer.encode(prompt, add_special_tokens=False))
-    # Best-effort exactness; record actual. Server-reported prompt_tokens should be compared.
+    # Actual can differ after decode/encode roundtrip; caller must check server-reported prompt_tokens.
     return prompt, actual
