@@ -1,0 +1,12 @@
+{
+  "name": "Qwen/Qwen3-30B-A3B",
+  "total_params": 30000000000,
+  "active_params": 3000000000,
+  "layers": 48,
+  "hidden_size": 2048,
+  "num_attention_heads": 32,
+  "kv_heads": 4,
+  "head_dim": 128,
+  "attention_type": "gqa",
+  "notes": "MoE GQA. Verify exact config.json on GPU before run."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "meta-llama/Llama-3.1-70B-Instruct (FP8/AWQ target)",
+  "total_params": 70000000000,
+  "active_params": 70000000000,
+  "layers": 80,
+  "hidden_size": 8192,
+  "num_attention_heads": 64,
+  "kv_heads": 8,
+  "head_dim": 128,
+  "attention_type": "gqa",
+  "notes": "Optional large-model test; use FP8/AWQ on single H100."
+}

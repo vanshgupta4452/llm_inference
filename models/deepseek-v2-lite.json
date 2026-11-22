@@ -1,0 +1,11 @@
+{
+  "name": "deepseek-ai/DeepSeek-V2-Lite",
+  "total_params": 16000000000,
+  "active_params": 2400000000,
+  "layers": 27,
+  "hidden_size": 2048,
+  "attention_type": "mla",
+  "kv_lora_rank": 512,
+  "qk_rope_head_dim": 64,
+  "notes": "MLA KV cache. Verify exact config.json on GPU before run."
+}
