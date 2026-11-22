@@ -28,8 +28,12 @@ def test_workshop_1t_dense_example():
     weights = weights_memory_bytes(cfg.total_params, "bf16")
     assert math.isclose(weights, 2e12, rel_tol=0, abs_tol=1)
     assert min_gpus_for_weights(cfg.total_params, "bf16", 80, usable_fraction=1.0) == 25
-    t = decode_time_per_token_s(cfg, batch=1, context_tokens=1, hbm_bw_tbs=3.35, bw_util=1.0, weight_dtype="bf16")
-    assert 0.55 < t < 0.65
+    # Single-GPU memory-bound idealized read: 2TB / 3.35TB/s ~= 0.597s/token.
+    t1 = decode_time_per_token_s(cfg, batch=1, context_tokens=1, hbm_bw_tbs=3.35, bw_util=1.0, weight_dtype="bf16", num_gpus=1)
+    assert 0.55 < t1 < 0.65
+    # Workshop idealized 25-GPU sharded read: ~24ms/token (no comm overhead; projection).
+    t25 = decode_time_per_token_s(cfg, batch=1, context_tokens=1, hbm_bw_tbs=3.35, bw_util=1.0, weight_dtype="bf16", num_gpus=25)
+    assert 0.022 < t25 < 0.026
 
 
 def test_workshop_kv_per_token_reference():

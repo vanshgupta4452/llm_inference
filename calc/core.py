@@ -112,11 +112,19 @@ def decode_time_per_token_s(
     bw_util: float,
     weight_dtype: str = "bf16",
     kv_dtype: str = "bf16",
+    num_gpus: int = 1,
 ) -> float:
-    # Memory-bound decode approximation: read active weights + read/write KV cache.
-    active_weight_bytes = cfg.active_params * weight_bytes_per_param(weight_dtype)
-    kv_bytes = kv_bytes_per_token(cfg, kv_dtype) * context_tokens * batch
-    # Per generated token for the batch, weights read once per batch step.
+    """Per generated token per request, memory-bound approximation.
+
+    Single-GPU: reads active weights + KV for batch. Multi-GPU TP idealization:
+    weights sharded across GPUs, so each GPU reads active_weight_bytes/num_gpus.
+    KV is also sharded in common TP layouts; we apply same sharding for simplicity.
+    Communication overhead is NOT included; label multi-GPU results as projection.
+    """
+    if num_gpus < 1:
+        raise ValueError("num_gpus must be >= 1")
+    active_weight_bytes = cfg.active_params * weight_bytes_per_param(weight_dtype) / num_gpus
+    kv_bytes = kv_bytes_per_token(cfg, kv_dtype) * context_tokens * batch / num_gpus
     bytes_per_step = active_weight_bytes + kv_bytes
     effective_bw = hbm_bw_tbs * 1e12 * bw_util
     step_time = bytes_per_step / effective_bw

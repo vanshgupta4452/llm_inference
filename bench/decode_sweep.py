@@ -2,134 +2,115 @@
 from __future__ import annotations
 
 import argparse
-import asyncio
-import json
-import random
-import string
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import requests
-
-from bench.common import detect_env, now_iso, percentile, write_json
-
-
-def make_prompt(words: int, seed: int) -> str:
-    rnd = random.Random(seed)
-    return " ".join("".join(rnd.choice(string.ascii_lowercase) for _ in range(5)) for _ in range(words))
+from bench.common import build_prompt_to_token_count, detect_engine, detect_env, load_tokenizer, now_iso, stream_chat_metrics, summarize_numeric, write_json
 
 
-async def one_request(session, base_url, model, prompt, max_tokens):
-    url = base_url.rstrip("/") + "/v1/chat/completions"
-    payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens, "temperature": 0, "stream": True}
+def one_request(base_url, model, prompt, max_tokens, timeout):
+    return stream_chat_metrics(base_url, model, prompt, max_tokens=max_tokens, timeout=timeout)
+
+
+def run_concurrent(base_url, model, prompt, max_tokens, batch, timeout):
     t0 = time.perf_counter()
-    ttft = None
-    times = []
-    with session.post(url, json=payload, stream=True, timeout=600) as r:
-        r.raise_for_status()
-        for line in r.iter_lines(decode_unicode=True):
-            if not line or not line.startswith("data:"):
-                continue
-            data = line[len("data:"):].strip()
-            if data == "[DONE]":
-                break
-            try:
-                obj = json.loads(data)
-            except json.JSONDecodeError:
-                continue
-            delta = obj.get("choices", [{}])[0].get("delta", {}).get("content")
-            if delta:
-                now = time.perf_counter()
-                if ttft is None:
-                    ttft = now - t0
-                times.append(now)
-    t1 = time.perf_counter()
-    itls = [times[i] - times[i - 1] for i in range(1, len(times))]
-    return {"ttft_s": ttft, "total_s": t1 - t0, "output_tokens": len(times), "itl_mean_s": sum(itls) / len(itls) if itls else None, "itls_s": itls}
-
-
-async def run_batch(base_url, model, prompt, max_tokens, batch):
-    import requests as _r
-    loop = asyncio.get_running_loop()
-    sess = _r.Session()
-    tasks = [loop.run_in_executor(None, lambda i=i: asyncio.run(one_request_sync(sess, base_url, model, prompt, max_tokens))) for i in range(batch)]
-    # simpler: use threads via to_thread of sync function
-    return await asyncio.gather(*tasks)
-
-
-def one_request_sync(session, base_url, model, prompt, max_tokens):
-    url = base_url.rstrip("/") + "/v1/chat/completions"
-    payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens, "temperature": 0, "stream": True}
-    t0 = time.perf_counter()
-    ttft = None
-    times = []
-    with session.post(url, json=payload, stream=True, timeout=600) as r:
-        r.raise_for_status()
-        for line in r.iter_lines(decode_unicode=True):
-            if not line or not line.startswith("data:"):
-                continue
-            data = line[len("data:"):].strip()
-            if data == "[DONE]":
-                break
-            try:
-                obj = json.loads(data)
-            except Exception:
-                continue
-            delta = obj.get("choices", [{}])[0].get("delta", {}).get("content")
-            if delta:
-                now = time.perf_counter()
-                if ttft is None:
-                    ttft = now - t0
-                times.append(now)
-    t1 = time.perf_counter()
-    itls = [times[i] - times[i - 1] for i in range(1, len(times))]
-    return {"ttft_s": ttft, "total_s": t1 - t0, "output_tokens": len(times), "itl_mean_s": sum(itls) / len(itls) if itls else None}
+    rows = []
+    with ThreadPoolExecutor(max_workers=batch) as ex:
+        futs = [ex.submit(one_request, base_url, model, prompt, max_tokens, timeout) for _ in range(batch)]
+        for f in as_completed(futs):
+            rows.append(f.result())
+    elapsed = time.perf_counter() - t0
+    total_completion = sum(r.get("completion_tokens") or 0 for r in rows)
+    return rows, elapsed, total_completion
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Decode/ITL sweep vs batch size and context")
     p.add_argument("--base-url", default="http://127.0.0.1:8000")
     p.add_argument("--model", required=True)
+    p.add_argument("--tokenizer", default=None)
     p.add_argument("--engine", default="vllm")
-    p.add_argument("--contexts", default="1024,8192,20000")
-    p.add_argument("--batches", default="1,2,4,8,16,32,64")
+    p.add_argument("--contexts", default="1024,8192")
+    p.add_argument("--batches", default="1,2,4,8,16")
     p.add_argument("--max-tokens", type=int, default=128)
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--output-dir", required=True)
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--timeout", type=int, default=600)
     args = p.parse_args()
 
     contexts = [int(x) for x in args.contexts.split(",") if x.strip()]
     batches = [int(x) for x in args.batches.split(",") if x.strip()]
     env = detect_env()
+    engine_info = detect_engine(args.base_url) if not args.dry_run else {"skipped": True}
+    tok_name = args.tokenizer or args.model
+    tokenizer = None if args.dry_run else load_tokenizer(tok_name)
+
     results = []
-    sess = requests.Session()
     for ctx in contexts:
-        prompt = make_prompt(ctx, seed=ctx)
+        prompt, actual_ctx = (None, ctx)
+        if not args.dry_run:
+            prompt, actual_ctx = build_prompt_to_token_count(tokenizer, ctx, seed=ctx)
         for b in batches:
             samples = []
             for r in range(args.repeats):
                 if args.dry_run:
-                    samples.append({"dry_run": True, "batch": b, "context": ctx, "repeat": r})
+                    samples.append({"repeat": r, "batch": b, "target_context_tokens": ctx, "dry_run": True})
                     continue
-                t0 = time.perf_counter()
-                rows = [one_request_sync(sess, args.base_url, args.model, prompt, args.max_tokens) for _ in range(b)]
-                elapsed = time.perf_counter() - t0
-                total_tokens = sum(x.get("output_tokens", 0) for x in rows)
-                itls = [x["itl_mean_s"] for x in rows if x.get("itl_mean_s") is not None]
+                rows, elapsed, total_completion = run_concurrent(args.base_url, args.model, prompt, args.max_tokens, b, args.timeout)
+                itls = [row.get("decode_itl_s_approx") for row in rows if row.get("decode_itl_s_approx") is not None]
+                ttfts = [row.get("ttft_s") for row in rows if row.get("ttft_s") is not None]
+                prompt_mismatches = []
+                for row in rows:
+                    row["target_context_tokens"] = ctx
+                    row["actual_context_tokens_local"] = actual_ctx
+                    pt = row.get("prompt_tokens")
+                    if pt is not None:
+                        mm = int(pt) - int(actual_ctx)
+                        row["prompt_token_mismatch"] = mm
+                        prompt_mismatches.append(mm)
                 samples.append({
-                    "repeat": r, "batch": b, "context": ctx, "elapsed_s": elapsed,
-                    "total_output_tokens": total_tokens,
-                    "tokens_per_s": total_tokens / elapsed if elapsed else None,
-                    "mean_itl_s": sum(itls) / len(itls) if itls else None,
+                    "repeat": r,
+                    "batch": b,
+                    "target_context_tokens": ctx,
+                    "actual_context_tokens_local": actual_ctx,
+                    "elapsed_s": elapsed,
+                    "total_completion_tokens": total_completion,
+                    "aggregate_tokens_per_s": total_completion / elapsed if elapsed > 0 else None,
+                    "mean_ttft_s": sum(ttfts) / len(ttfts) if ttfts else None,
+                    "mean_decode_itl_s_approx": sum(itls) / len(itls) if itls else None,
+                    "mean_prompt_token_mismatch": sum(prompt_mismatches) / len(prompt_mismatches) if prompt_mismatches else None,
                     "per_request": rows,
                 })
-            vals = [s["mean_itl_s"] for s in samples if s.get("mean_itl_s") is not None]
-            tps = [s["tokens_per_s"] for s in samples if s.get("tokens_per_s") is not None]
-            results.append({"context": ctx, "batch": b, "samples": samples, "p50_itl_s": percentile(vals, 50), "p50_tokens_per_s": percentile(tps, 50)})
+            results.append({
+                "context": ctx,
+                "actual_context_tokens_local": actual_ctx,
+                "batch": b,
+                "samples": samples,
+                "summary": {
+                    "aggregate_tokens_per_s": summarize_numeric(samples, "aggregate_tokens_per_s"),
+                    "mean_decode_itl_s_approx": summarize_numeric(samples, "mean_decode_itl_s_approx"),
+                    "mean_ttft_s": summarize_numeric(samples, "mean_ttft_s"),
+                    "mean_prompt_token_mismatch": summarize_numeric(samples, "mean_prompt_token_mismatch"),
+                },
+            })
+
     out = {
-        "experiment": "decode_sweep", "timestamp_utc": now_iso(), "model": args.model,
-        "engine": args.engine, "env": env, "contexts": contexts, "batches": batches,
-        "max_tokens": args.max_tokens, "repeats": args.repeats, "results": results,
+        "experiment": "decode_sweep",
+        "timestamp_utc": now_iso(),
+        "model": args.model,
+        "tokenizer": tok_name,
+        "engine": args.engine,
+        "base_url": args.base_url,
+        "env": env,
+        "engine_info": engine_info,
+        "flags": vars(args),
+        "contexts": contexts,
+        "batches": batches,
+        "max_tokens": args.max_tokens,
+        "repeats": args.repeats,
+        "notes": "decode_itl_s_approx is total_decode_time/completion_tokens (approx), not true per-token interval. chunk_itl_mean_s is chunk proxy. Compare prompt_tokens(server) vs actual_context_tokens_local.",
+        "results": results,
     }
     fname = f"decode_sweep_{args.engine}_{args.model.replace('/', '_')}_{now_iso().replace(':','-')}.json"
     write_json(f"{args.output_dir}/{fname}", out)

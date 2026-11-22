@@ -1,0 +1,5 @@
+-r requirements.txt
+# Install engine-specific packages on GPU host per current docs:
+# vLLM:   pip install vllm
+# SGLang: pip install "sglang[all]" or follow official install
+# Prefer separate envs for vLLM and SGLang to avoid dependency conflicts.
