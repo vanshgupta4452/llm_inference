@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite the repository."
+title: "LLM Inference Benchmark Lab"
+authors:
+  - family-names: Gupta
+    given-names: Vansh
+repository-code: "https://github.com/vanshgupta4452/llm_inference"
+license: MIT
+type: software

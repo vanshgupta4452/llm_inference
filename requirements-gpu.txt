@@ -1,5 +1,7 @@
 -r requirements.txt
-# Install engine-specific packages on GPU host per current docs:
-# vLLM:   pip install vllm
-# SGLang: pip install "sglang[all]" or follow official install
-# Prefer separate envs for vLLM and SGLang to avoid dependency conflicts.
+# GPU stack (pick torch build matching your driver/CUDA)
+# For driver 570 / CUDA 12.8 (H100 PCIe used here):
+#   pip install --index-url https://download.pytorch.org/whl/cu128 torch
+vllm==0.11.0
+transformers==4.57.6
+pynvml>=11.5; platform_system=="Linux"

@@ -1,7 +1,9 @@
-# Tomorrow GPU Handoff
+# GPU Handoff (historical plan, updated 2026-12-11)
+
+The GPU session described below has since been completed. See `report/final_3model_report/README.md` for the measured 0.5B, 7B, and 14B results and `results/raw/` for source artifacts. The setup and safety checklist remains useful for future runs; its original request for a first GPU session is historical.
 
 ## Repo
-- Path: `/home/vansh/llm_inference/repo` (local), remote `git@github.com:vanshgupta4452/llm_inference.git` branch `main`.
+- Repository: `llm_inference`, remote `git@github.com:vanshgupta4452/llm_inference.git`, branch `main`.
 - Latest pushed: `409481c` - "Revise GPU run plan: actionable go/no-go, budgets, resume/export checks".
 - Working tree should be clean before session.
 
@@ -41,7 +43,7 @@ PYTHONPATH=. python scripts/run_sweep.py --engine vllm --model <tiny-model> --sm
 
 ## Quick local verification
 ```bash
-cd /home/vansh/llm_inference/repo
+cd <path-to-repository>
 PYTHONPATH=. pytest calc/tests -q
 PYTHONPATH=. python scripts/run_sweep.py --engine vllm --model dummy --smoke --dry-run --output-dir /tmp/smoke
 ```

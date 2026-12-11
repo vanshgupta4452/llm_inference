@@ -1,0 +1,140 @@
+{
+  "experiment": "latency_bench",
+  "timestamp_utc": "2026-12-11T10:10:14.864547+00:00",
+  "model": "Qwen/Qwen2.5-14B-Instruct",
+  "label": "optimized_no_eager_chunked",
+  "server_cmd": "vllm serve Qwen/Qwen2.5-14B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 8192 --gpu-memory-utilization 0.92 --dtype auto --enable-chunked-prefill",
+  "env": {
+    "gpu": "NVIDIA H100 PCIe, 570.195.03, 81559 MiB",
+    "driver": "570.195.03",
+    "cuda": "bash: line 1: nvcc: command not found",
+    "python": "3.10.12",
+    "platform": "Linux-6.8.0-90-generic-x86_64-with-glibc2.35",
+    "git_commit": "d0c9b5bb6a5eee8d0e0a812b453fbcdcc504de2d"
+  },
+  "engine_info": {
+    "base_url": "http://127.0.0.1:8000",
+    "engine_version": "{\"version\":\"0.11.0\"}",
+    "served_model": "Qwen/Qwen2.5-14B-Instruct",
+    "model_info": {
+      "id": "Qwen/Qwen2.5-14B-Instruct",
+      "object": "model",
+      "created": 1796983740,
+      "owned_by": "vllm",
+      "root": "Qwen/Qwen2.5-14B-Instruct",
+      "parent": null,
+      "max_model_len": 8192,
+      "permission": [
+        {
+          "id": "modelperm-d9c7370e3dbf4f958ffff0d998a0e599",
+          "object": "model_permission",
+          "created": 1796983740,
+          "allow_create_engine": false,
+          "allow_sampling": true,
+          "allow_logprobs": true,
+          "allow_search_indices": false,
+          "allow_view": true,
+          "allow_fine_tuning": false,
+          "organization": "*",
+          "group": null,
+          "is_blocking": false
+        }
+      ]
+    },
+    "raw": {
+      "base_url": "http://127.0.0.1:8000",
+      "/version": {
+        "status": 200,
+        "text": "{\"version\":\"0.11.0\"}"
+      },
+      "/v1/models": {
+        "status": 200,
+        "text": "{\"object\":\"list\",\"data\":[{\"id\":\"Qwen/Qwen2.5-14B-Instruct\",\"object\":\"model\",\"created\":1796983740,\"owned_by\":\"vllm\",\"root\":\"Qwen/Qwen2.5-14B-Instruct\",\"parent\":null,\"max_model_len\":8192,\"permission\":[{\"id\":\"modelperm-d9c7370e3dbf4f958ffff0d998a0e599\",\"object\":\"model_permission\",\"created\":1796983740,\"allow_create_engine\":false,\"allow_sampling\":true,\"allow_logprobs\":true,\"allow_search_indices\":false,\"allow_view\":true,\"allow_fine_tuning\":false,\"organization\":\"*\",\"group\":null,\"is_blocking\":false}]}]}"
+      },
+      "/health": {
+        "status": 200,
+        "text": ""
+      },
+      "/metrics": {
+        "status": 200,
+        "text": "# HELP python_gc_objects_collected_total Objects collected during gc\n# TYPE python_gc_objects_collected_total counter\npython_gc_objects_collected_total{generation=\"0\"} 11253.0\npython_gc_objects_collected_total{generation=\"1\"} 1582.0\npython_gc_objects_collected_total{generation=\"2\"} 344.0\n# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC\n# TYPE python_gc_objects_uncollectable_total counter\npython_gc_objects_uncollectable_total{generation=\"0\"} 0.0\npython_gc_objects_uncollectable_total{generation=\"1\"} 0.0\npython_gc_objects_uncollectable_total{generation=\"2\"} 0.0\n# HELP python_gc_collections_total Number of times this generation was collected\n# TYPE python_gc_collections_total counter\npython_gc_collections_total{generation=\"0\"} 1623.0\npython_gc_collections_total{generation=\"1\"} 146.0\npython_gc_collections_total{generation=\"2\"} 11.0\n# HELP python_info Python platform information\n# TYPE python_info gauge\npython_info{implementation=\"CPython\",major=\"3\",minor=\"10\",patchlevel=\"12\",version=\"3.10.12\"} 1.0\n# HELP process_virtual_memory_bytes Virtual memory size in bytes.\n# TYPE process_virtual_memory_bytes gauge\nprocess_virtual_memory_bytes 8.509751296e+09\n# HELP process_resident_memory_bytes Resident memory size in bytes.\n# TYPE process_resident_memory_bytes gauge\nprocess_resident_memory_bytes 1.006870528e+09\n# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.\n# TYPE process_start_time_seconds gauge\nprocess_start_time_seconds 1.79698356068e+09\n# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.\n# TYPE process_cpu_seconds_total counter\nprocess_cpu_seconds_total 10.68\n# HELP process_open_fds Number of open file descriptors.\n# TYPE process_open_fds gauge\nprocess_open_fds 47.0\n# HELP process_max_fds Maximum number of open file descriptors.\n# TYPE process_max_fds gauge\nprocess_max_fds 65535.0\n# HELP vllm:num_requests_running Number of requests in model execution batches.\n# TYPE vllm:n"
+      }
+    }
+  },
+  "prompt_chars": 189,
+  "max_tokens": 1024,
+  "repeats": 3,
+  "warmup": 1,
+  "samples": [
+    {
+      "ttft_s": 0.03207026199925167,
+      "total_s": 18.498835102000157,
+      "prompt_tokens": 66,
+      "completion_tokens": 1024,
+      "tokens_per_s": 55.450968746941044,
+      "wall_tokens_per_s": 55.35483690479957,
+      "chunks": 1025
+    },
+    {
+      "ttft_s": 0.03220225099903473,
+      "total_s": 18.550606056000106,
+      "prompt_tokens": 66,
+      "completion_tokens": 1024,
+      "tokens_per_s": 55.29634253484952,
+      "wall_tokens_per_s": 55.200352856870246,
+      "chunks": 1025
+    },
+    {
+      "ttft_s": 0.033309130998532055,
+      "total_s": 18.62236440599918,
+      "prompt_tokens": 66,
+      "completion_tokens": 1024,
+      "tokens_per_s": 55.0861775841357,
+      "wall_tokens_per_s": 54.98764698590686,
+      "chunks": 1025
+    }
+  ],
+  "summary": {
+    "ttft_s": {
+      "mean": 0.03252721466560615,
+      "p50": 0.03220225099903473,
+      "min": 0.03207026199925167,
+      "max": 0.033309130998532055,
+      "n": 3
+    },
+    "total_s": {
+      "mean": 18.557268521333146,
+      "p50": 18.550606056000106,
+      "min": 18.498835102000157,
+      "max": 18.62236440599918,
+      "n": 3
+    },
+    "tokens_per_s": {
+      "mean": 55.27782962197542,
+      "p50": 55.29634253484952,
+      "min": 55.0861775841357,
+      "max": 55.450968746941044,
+      "n": 3
+    },
+    "wall_tokens_per_s": {
+      "mean": 55.18094558252556,
+      "p50": 55.200352856870246,
+      "min": 54.98764698590686,
+      "max": 55.35483690479957,
+      "n": 3
+    },
+    "completion_tokens": {
+      "mean": 1024,
+      "p50": 1024,
+      "min": 1024,
+      "max": 1024,
+      "n": 3
+    }
+  },
+  "publication_sanitization": {
+    "removed_fields": [
+      "output_text"
+    ],
+    "source_path": "results/raw/session_20261211_14b_h100_pcie/latency_bench_Qwen_Qwen2.5-14B-Instruct_optimized_no_eager_chunked_2026-12-11T10-10-14.864737+00-00.json"
+  }
+}

@@ -111,13 +111,13 @@ def write_json(path: str | Path, data: Any) -> None:
 
 
 def post_chat(base_url: str, model: str, prompt: str, max_tokens: int, stream: bool = False, timeout: int = 600,
-              extra: dict[str, Any] | None = None):
+              extra: dict[str, Any] | None = None, temperature: float = 0.0):
     url = base_url.rstrip("/") + "/v1/chat/completions"
     payload: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": max_tokens,
-        "temperature": 0,
+        "temperature": temperature,
         "stream": stream,
     }
     if stream:
@@ -135,9 +135,9 @@ def _extract_usage(obj: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def stream_chat_metrics(base_url: str, model: str, prompt: str, max_tokens: int, timeout: int = 600,
-                        extra: dict[str, Any] | None = None) -> dict[str, Any]:
+                        extra: dict[str, Any] | None = None, temperature: float = 0.0) -> dict[str, Any]:
     t0 = time.perf_counter()
-    r = post_chat(base_url, model, prompt, max_tokens=max_tokens, stream=True, timeout=timeout, extra=extra)
+    r = post_chat(base_url, model, prompt, max_tokens=max_tokens, stream=True, timeout=timeout, extra=extra, temperature=temperature)
     r.raise_for_status()
     ttft = None
     chunk_times: list[float] = []

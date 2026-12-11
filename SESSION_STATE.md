@@ -1,4 +1,13 @@
-# Session State (2026-11-22)
+# Session State
+
+## Current status (2026-12-11)
+
+- Real H100 PCIe measurements are available for Qwen2.5 0.5B, 7B, and 14B; reports are in `report/final_3model_report/` and publication-safe JSON artifacts are in `results/public/`.
+- The 7B baseline/optimized comparison measured 94.64/103.08 generated tokens per second in the recorded single-request run. See the report for sample sizes and caveats.
+- This checkout has uncommitted open-source preparation and benchmark work on `main`. Review `git status` before committing; do not assume the report branch named in older notes exists.
+- Existing raw result files are retained. New benchmark sessions should use new directories.
+
+The notes below describe the project state as of 2026-11-22 and are kept as historical context.
 
 ## Completed
 - Read project plan from `H100 LLM Inference Benchmark Lab Full Project Plan.docx`.

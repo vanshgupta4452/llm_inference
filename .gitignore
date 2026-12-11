@@ -10,3 +10,4 @@ results/raw/*
 results/plots/*
 !results/plots/.gitkeep
 *.log
+*.pid

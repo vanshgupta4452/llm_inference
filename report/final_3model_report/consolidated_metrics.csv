@@ -1,0 +1,32 @@
+model,phase,config,context_or_target,batch,max_tokens,repeats,warmup,ttft_ms_mean,ttft_ms_p50,ttft_ms_min,ttft_ms_max,agg_tok_s_mean,per_stream_tok_s_mean,itl_ms_mean,itl_ms_p50,server_prompt_tokens,completion_tokens_mean,mfu_mean,notes
+Qwen/Qwen2.5-0.5B-Instruct,prefill,eager_smoke,512,1,1,2,0,321.261,321.261,35.435,607.086,,,,,541.0,,,smoke; +29 template tokens
+Qwen/Qwen2.5-0.5B-Instruct,prefill,eager_smoke,2048,1,1,2,0,36.632,36.632,29.981,43.283,,,,,2077.0,,,smoke; +29 template tokens
+Qwen/Qwen2.5-0.5B-Instruct,decode,eager_smoke,1024,1,32,1,0,,,,,106.944,106.944,8.192,8.192,,32,,smoke; completion=32 per stream
+Qwen/Qwen2.5-0.5B-Instruct,decode,eager_smoke,1024,2,32,1,0,,,,,212.765,106.383,7.738,7.738,,64,,smoke; completion=32 per stream
+Qwen/Qwen2.5-0.5B-Instruct,decode,eager_smoke,1024,4,32,1,0,,,,,374.987,93.747,8.437,8.437,,128,,smoke; completion=32 per stream
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,512,1,1,5,,38.122,35.785,35.542,47.667,14191.218,14191.218,,,541.0,1,0.292,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,1024,1,1,5,,53.011,52.34,51.709,54.434,19863.868,19863.868,,,1053.0,1,0.4062,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,2048,1,1,5,,90.331,90.457,89.591,90.841,22993.249,22993.249,,,2077.0,1,0.4763,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,4096,1,1,5,,170.239,170.385,167.621,172.351,24230.578,24230.578,,,4125.0,1,0.5151,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,8192,1,1,5,,362.324,362.438,360.157,363.635,22689.667,22689.667,,,8221.0,1,0.507,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,16000,1,1,5,,752.256,751.841,749.767,754.787,21307.914,21307.914,,,16029.0,1,0.5203,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,prefill,baseline_eager_chunked,20000,1,1,5,,1008.099,1008.67,1004.269,1010.662,19868.091,19868.091,,,20029.0,1,0.5062,prefill throughput = prompt_tokens/TTFT
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,1024,1,128,5,,30.302,,,,89.609,89.609,10.923,10.792,,128,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,1024,2,128,5,,34.236,,,,179.791,89.896,10.846,10.847,,256,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,1024,4,128,5,,53.11,,,,349.291,87.323,10.975,10.979,,512,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,1024,8,128,5,,82.506,,,,667.648,83.456,11.27,11.216,,1024,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,1024,16,128,5,,130.61,,,,1225.882,76.618,11.827,11.848,,2048,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,8192,1,128,5,,54.953,,,,87.704,87.704,10.968,10.942,,128,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,8192,2,128,5,,73.102,,,,171.446,85.723,11.084,11.08,,256,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,8192,4,128,5,,102.199,,,,325.572,81.393,11.361,11.391,,512,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,8192,8,128,5,,119.279,,,,595.905,74.488,12.354,12.326,,1024,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,8192,16,128,5,,191.229,,,,1008.543,63.034,13.958,13.885,,2048,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,16384,1,128,5,,848.732,,,,55.826,55.826,11.277,11.253,,128,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,16384,2,128,5,,98.048,,,,162.838,81.419,11.505,11.508,,256,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,16384,4,128,5,,143.832,,,,301.535,75.384,11.891,11.939,,512,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,16384,8,128,5,,192.743,,,,517.393,64.674,13.644,13.651,,1024,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,decode,baseline_eager_chunked,16384,16,128,5,,304.158,,,,820.003,51.25,16.157,16.163,,2048,,ignore_eos+min_tokens=128; fixed length
+Qwen/Qwen2.5-7B-Instruct,latency_long,baseline_eager,prompt(~50 toks),1,1024,3,1,24.471,23.693,23.322,26.399,94.645,94.645,10.566,10.563,,1024,,total_s_mean=10.844; wall_tok_s=94.431
+Qwen/Qwen2.5-7B-Instruct,latency_long,optimized_no_eager_chunked,prompt(~50 toks),1,1024,3,1,25.376,25.214,24.758,26.156,103.078,103.078,9.701,9.698,,1024,,total_s_mean=9.960; wall_tok_s=102.815
+Qwen/Qwen2.5-14B-Instruct,latency_long,optimized_no_eager_chunked,prompt(~50 toks),1,1024,3,1,32.527,32.202,32.07,33.309,55.278,55.278,18.09,18.084,,1024,,total_s_mean=18.557; wall_tok_s=55.181; repeats=3 warmup=1
+Qwen/Qwen2.5-14B-Instruct,latency_long,optimized_no_eager_chunked_longreq,prompt(~50 toks),1,2048,1,0,31.386,31.386,31.386,31.386,55.436,55.436,18.039,18.039,,1076,,total_s_mean=19.441; wall_tok_s=55.346; max_tokens_req=2048 but model stopped at 1076
