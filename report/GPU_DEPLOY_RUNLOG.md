@@ -119,3 +119,6 @@ Plan: install vllm in venv, start Qwen/Qwen2.5-0.5B-Instruct server, dry-run the
 - Server stopped; GPU idle confirmed.
 
 Artifacts on GPU: `results/raw/session_20261211_gpu_deploy/{setup.log,env_versions.txt,pip_freeze.txt,gpu_identity.txt,nvidia_smi_q.txt,python_compile_check.txt,torch_cu128_install.log,vllm_0110_install.log,transformers_fix.log,smoke_0_5b/,smoke_0_5b_real/}`.
+
+- Copied smoke artifacts back to local machine: `brev copy lesser-beige-puffin:/tmp/session_20261211_gpu_deploy_smoke05b.tar.gz /tmp/...` then extracted to local `results/raw/session_20261211_gpu_deploy/` (gitignored, not committed). GPU server stopped; GPU verified idle.
+- Status: 0.5B smoke complete. Next requires confirmation (cost): controlled 7B baseline on same H100 PCIe using cu128 vllm env + measurement controls (warmup>=2, ignore_eos/min_tokens=128, repeats>=5, unique seeds, metrics scrape, windowed GPU monitor).
