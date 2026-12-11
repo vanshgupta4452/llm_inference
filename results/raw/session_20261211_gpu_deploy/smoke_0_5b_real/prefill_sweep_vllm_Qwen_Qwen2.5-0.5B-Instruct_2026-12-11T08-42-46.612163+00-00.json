@@ -1,0 +1,309 @@
+{
+  "experiment": "prefill_sweep",
+  "timestamp_utc": "2026-12-11T08:42:46.612142+00:00",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "tokenizer": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_config": null,
+  "peak_tflops": null,
+  "engine": "vllm",
+  "engine_version": "{\"version\":\"0.11.0\"}",
+  "server_cmd": "vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 4096 --gpu-memory-utilization 0.80 --dtype auto --enforce-eager",
+  "base_url": "http://127.0.0.1:8000",
+  "env": {
+    "gpu": "NVIDIA H100 PCIe, 570.195.03, 81559 MiB",
+    "driver": "570.195.03",
+    "cuda": "bash: line 1: nvcc: command not found",
+    "python": "3.10.12",
+    "platform": "Linux-6.8.0-90-generic-x86_64-with-glibc2.35",
+    "git_commit": "84f8663638d0d130cb075908b014ac2f97aa2c2b"
+  },
+  "engine_info": {
+    "base_url": "http://127.0.0.1:8000",
+    "engine_version": "{\"version\":\"0.11.0\"}",
+    "served_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_info": {
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "object": "model",
+      "created": 1796978562,
+      "owned_by": "vllm",
+      "root": "Qwen/Qwen2.5-0.5B-Instruct",
+      "parent": null,
+      "max_model_len": 4096,
+      "permission": [
+        {
+          "id": "modelperm-14a564e634644a20a798e4e1283464b4",
+          "object": "model_permission",
+          "created": 1796978562,
+          "allow_create_engine": false,
+          "allow_sampling": true,
+          "allow_logprobs": true,
+          "allow_search_indices": false,
+          "allow_view": true,
+          "allow_fine_tuning": false,
+          "organization": "*",
+          "group": null,
+          "is_blocking": false
+        }
+      ]
+    },
+    "raw": {
+      "base_url": "http://127.0.0.1:8000",
+      "/version": {
+        "status": 200,
+        "text": "{\"version\":\"0.11.0\"}"
+      },
+      "/v1/models": {
+        "status": 200,
+        "text": "{\"object\":\"list\",\"data\":[{\"id\":\"Qwen/Qwen2.5-0.5B-Instruct\",\"object\":\"model\",\"created\":1796978562,\"owned_by\":\"vllm\",\"root\":\"Qwen/Qwen2.5-0.5B-Instruct\",\"parent\":null,\"max_model_len\":4096,\"permission\":[{\"id\":\"modelperm-14a564e634644a20a798e4e1283464b4\",\"object\":\"model_permission\",\"created\":1796978562,\"allow_create_engine\":false,\"allow_sampling\":true,\"allow_logprobs\":true,\"allow_search_indices\":false,\"allow_view\":true,\"allow_fine_tuning\":false,\"organization\":\"*\",\"group\":null,\"is_blocking\":false}]}]}"
+      },
+      "/health": {
+        "status": 200,
+        "text": ""
+      },
+      "/metrics": {
+        "status": 200,
+        "text": "# HELP python_gc_objects_collected_total Objects collected during gc\n# TYPE python_gc_objects_collected_total counter\npython_gc_objects_collected_total{generation=\"0\"} 11233.0\npython_gc_objects_collected_total{generation=\"1\"} 1665.0\npython_gc_objects_collected_total{generation=\"2\"} 282.0\n# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC\n# TYPE python_gc_objects_uncollectable_total counter\npython_gc_objects_uncollectable_total{generation=\"0\"} 0.0\npython_gc_objects_uncollectable_total{generation=\"1\"} 0.0\npython_gc_objects_uncollectable_total{generation=\"2\"} 0.0\n# HELP python_gc_collections_total Number of times this generation was collected\n# TYPE python_gc_collections_total counter\npython_gc_collections_total{generation=\"0\"} 1622.0\npython_gc_collections_total{generation=\"1\"} 146.0\npython_gc_collections_total{generation=\"2\"} 11.0\n# HELP python_info Python platform information\n# TYPE python_info gauge\npython_info{implementation=\"CPython\",major=\"3\",minor=\"10\",patchlevel=\"12\",version=\"3.10.12\"} 1.0\n# HELP process_virtual_memory_bytes Virtual memory size in bytes.\n# TYPE process_virtual_memory_bytes gauge\nprocess_virtual_memory_bytes 8.434343936e+09\n# HELP process_resident_memory_bytes Resident memory size in bytes.\n# TYPE process_resident_memory_bytes gauge\nprocess_resident_memory_bytes 1.00714496e+09\n# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.\n# TYPE process_start_time_seconds gauge\nprocess_start_time_seconds 1.7969782455e+09\n# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.\n# TYPE process_cpu_seconds_total counter\nprocess_cpu_seconds_total 11.1\n# HELP process_open_fds Number of open file descriptors.\n# TYPE process_open_fds gauge\nprocess_open_fds 47.0\n# HELP process_max_fds Maximum number of open file descriptors.\n# TYPE process_max_fds gauge\nprocess_max_fds 65535.0\n# HELP vllm:num_requests_running Number of requests in model execution batches.\n# TYPE vllm:num_"
+      }
+    }
+  },
+  "flags": {
+    "base_url": "http://127.0.0.1:8000",
+    "model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "tokenizer": null,
+    "model_config": null,
+    "peak_tflops": null,
+    "engine": "vllm",
+    "lengths": "512,2048",
+    "repeats": 2,
+    "max_tokens": 1,
+    "warmup": 0,
+    "ignore_eos": false,
+    "min_tokens": null,
+    "temperature": 0.0,
+    "output_dir": "results/raw/session_20261211_gpu_deploy/smoke_0_5b_real",
+    "dry_run": false,
+    "timeout": 600,
+    "server_cmd": "vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 4096 --gpu-memory-utilization 0.80 --dtype auto --enforce-eager"
+  },
+  "lengths": [
+    512,
+    2048
+  ],
+  "repeats": 2,
+  "max_tokens": 1,
+  "notes": "Use prompt_tokens_server for actual prefill length. MFU computed only when --model-config and --peak-tflops provided; uses prefill_flops_est/TTFT/peak.",
+  "runs": [
+    {
+      "target_prompt_tokens": 512,
+      "warmups": [],
+      "samples": [
+        {
+          "ttft_s": 0.6070857750000869,
+          "total_s": 0.6073223900002631,
+          "output_text": "Based",
+          "output_chunks": 1,
+          "chunk_itls_s": [],
+          "chunk_itl_mean_s": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 541,
+            "total_tokens": 542,
+            "completion_tokens": 1
+          },
+          "itl_method": "chunk_timestamps_proxy",
+          "prompt_tokens_server": 541,
+          "completion_tokens_server": 1,
+          "decode_tps_approx": 4226.2747469735505,
+          "decode_itl_s_approx": 0.00023661500017624348,
+          "itl_approx_method": "total_decode_time/completion_tokens",
+          "repeat": 0,
+          "target_prompt_tokens": 512,
+          "prompt_tokens_local": 512,
+          "prompt_token_mismatch_server_minus_local": 29,
+          "prompt_token_mismatch_server_minus_target": 29
+        },
+        {
+          "ttft_s": 0.03543525699979,
+          "total_s": 0.03558358899999803,
+          "output_text": "Based",
+          "output_chunks": 1,
+          "chunk_itls_s": [],
+          "chunk_itl_mean_s": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 541,
+            "total_tokens": 542,
+            "completion_tokens": 1
+          },
+          "itl_method": "chunk_timestamps_proxy",
+          "prompt_tokens_server": 541,
+          "completion_tokens_server": 1,
+          "decode_tps_approx": 6741.633623207024,
+          "decode_itl_s_approx": 0.00014833200020802906,
+          "itl_approx_method": "total_decode_time/completion_tokens",
+          "repeat": 1,
+          "target_prompt_tokens": 512,
+          "prompt_tokens_local": 512,
+          "prompt_token_mismatch_server_minus_local": 29,
+          "prompt_token_mismatch_server_minus_target": 29
+        }
+      ],
+      "summary": {
+        "ttft_s": {
+          "n": 2,
+          "mean": 0.32126051599993843,
+          "p50": 0.32126051599993843,
+          "p99": 0.601369269820084,
+          "min": 0.03543525699979,
+          "max": 0.6070857750000869
+        },
+        "total_s": {
+          "n": 2,
+          "mean": 0.32145298950013057,
+          "p50": 0.32145298950013057,
+          "p99": 0.6016050019902605,
+          "min": 0.03558358899999803,
+          "max": 0.6073223900002631
+        },
+        "prompt_tokens_server": {
+          "n": 2,
+          "mean": 541.0,
+          "p50": 541.0,
+          "p99": 541.0,
+          "min": 541.0,
+          "max": 541.0
+        },
+        "prompt_token_mismatch_server_minus_target": {
+          "n": 2,
+          "mean": 29.0,
+          "p50": 29.0,
+          "p99": 29.0,
+          "min": 29.0,
+          "max": 29.0
+        },
+        "achieved_tflops": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "mfu": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "target_prompt_tokens": 2048,
+      "warmups": [],
+      "samples": [
+        {
+          "ttft_s": 0.04328250800017486,
+          "total_s": 0.04343598800005566,
+          "output_text": "Based",
+          "output_chunks": 1,
+          "chunk_itls_s": [],
+          "chunk_itl_mean_s": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 2077,
+            "total_tokens": 2078,
+            "completion_tokens": 1
+          },
+          "itl_method": "chunk_timestamps_proxy",
+          "prompt_tokens_server": 2077,
+          "completion_tokens_server": 1,
+          "decode_tps_approx": 6515.506911497529,
+          "decode_itl_s_approx": 0.0001534799998808012,
+          "itl_approx_method": "total_decode_time/completion_tokens",
+          "repeat": 0,
+          "target_prompt_tokens": 2048,
+          "prompt_tokens_local": 2048,
+          "prompt_token_mismatch_server_minus_local": 29,
+          "prompt_token_mismatch_server_minus_target": 29
+        },
+        {
+          "ttft_s": 0.02998064399980649,
+          "total_s": 0.030135755999708635,
+          "output_text": "Based",
+          "output_chunks": 1,
+          "chunk_itls_s": [],
+          "chunk_itl_mean_s": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 2077,
+            "total_tokens": 2078,
+            "completion_tokens": 1
+          },
+          "itl_method": "chunk_timestamps_proxy",
+          "prompt_tokens_server": 2077,
+          "completion_tokens_server": 1,
+          "decode_tps_approx": 6446.9544627808045,
+          "decode_itl_s_approx": 0.00015511199990214664,
+          "itl_approx_method": "total_decode_time/completion_tokens",
+          "repeat": 1,
+          "target_prompt_tokens": 2048,
+          "prompt_tokens_local": 2048,
+          "prompt_token_mismatch_server_minus_local": 29,
+          "prompt_token_mismatch_server_minus_target": 29
+        }
+      ],
+      "summary": {
+        "ttft_s": {
+          "n": 2,
+          "mean": 0.03663157599999067,
+          "p50": 0.03663157599999067,
+          "p99": 0.04314948936017118,
+          "min": 0.02998064399980649,
+          "max": 0.04328250800017486
+        },
+        "total_s": {
+          "n": 2,
+          "mean": 0.03678587199988215,
+          "p50": 0.03678587199988215,
+          "p99": 0.04330298568005219,
+          "min": 0.030135755999708635,
+          "max": 0.04343598800005566
+        },
+        "prompt_tokens_server": {
+          "n": 2,
+          "mean": 2077.0,
+          "p50": 2077.0,
+          "p99": 2077.0,
+          "min": 2077.0,
+          "max": 2077.0
+        },
+        "prompt_token_mismatch_server_minus_target": {
+          "n": 2,
+          "mean": 29.0,
+          "p50": 29.0,
+          "p99": 29.0,
+          "min": 29.0,
+          "max": 29.0
+        },
+        "achieved_tflops": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "mfu": {
+          "n": 0,
+          "mean": null,
+          "p50": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  ]
+}
