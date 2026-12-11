@@ -90,3 +90,8 @@ Proposed bounded 0.5B smoke (after confirmation):
 3. Dry-run then real smoke: `scripts/run_sweep.py --engine vllm --model Qwen/Qwen2.5-0.5B-Instruct --smoke --dry-run/real --output-dir results/raw/session_20261211_gpu_deploy/smoke_0_5b`.
 4. Capture server info/metrics/logs, stop server, archive.
 Awaiting explicit confirmation to proceed with step 1-4.
+
+## 2026-12-11 (GPU) - 0.5B smoke (user confirmed "go")
+
+User confirmation: "go with running .5b modell". Proceeding with bounded 0.5B vLLM smoke on H100 PCIe.
+Plan: install vllm in venv, start Qwen/Qwen2.5-0.5B-Instruct server, dry-run then real smoke sweep, capture server info/logs, stop server.
