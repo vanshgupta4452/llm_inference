@@ -122,3 +122,10 @@ Artifacts on GPU: `results/raw/session_20261211_gpu_deploy/{setup.log,env_versio
 
 - Copied smoke artifacts back to local machine: `brev copy lesser-beige-puffin:/tmp/session_20261211_gpu_deploy_smoke05b.tar.gz /tmp/...` then extracted to local `results/raw/session_20261211_gpu_deploy/` (gitignored, not committed). GPU server stopped; GPU verified idle.
 - Status: 0.5B smoke complete. Next requires confirmation (cost): controlled 7B baseline on same H100 PCIe using cu128 vllm env + measurement controls (warmup>=2, ignore_eos/min_tokens=128, repeats>=5, unique seeds, metrics scrape, windowed GPU monitor).
+
+## 2026-12-11 - 7B controlled baseline (user: "go ahead dont wory of gpu budget", save results to github model-named branch)
+
+- Created branch `run/qwen2.5-7b-instruct-h100-pcie` for this run.
+- Target model: `Qwen/Qwen2.5-7B-Instruct` (pinned HF ID). GPU: Brev H100 PCIe 80GB (driver 570.195.03, CUDA 12.8, 350W).
+- Engine: vLLM 0.11.0 + torch 2.8.0+cu128 (cu130 incompatible with driver). Python 3.10 venv `.venv_vllm_cu128`.
+- Will record server cmd/flags/env/git commit/metrics; dry-run before real; warmup+ignore_eos+min_tokens+temp0+unique seeds.
