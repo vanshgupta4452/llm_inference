@@ -95,3 +95,11 @@ Awaiting explicit confirmation to proceed with step 1-4.
 
 User confirmation: "go with running .5b modell". Proceeding with bounded 0.5B vLLM smoke on H100 PCIe.
 Plan: install vllm in venv, start Qwen/Qwen2.5-0.5B-Instruct server, dry-run then real smoke sweep, capture server info/logs, stop server.
+
+### 0.5B smoke attempt 1 (FAILED - env mismatch)
+
+- Installed `vllm==0.31.0` (pulled `torch==2.13.0+cu130`) in GPU venv. Install completed.
+- `python -c "import vllm, torch; ..."` => `vllm 0.31.0, torch 2.13.0+cu130, cuda 13.0, avail True`.
+- Started server: `vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 4096 --gpu-memory-utilization 0.80 --dtype auto --enforce-eager` (background, log `results/raw/session_20261211_gpu_deploy/smoke_0_5b/server.log`).
+- Result: **FAILED** before model load. Root cause: `RuntimeError: The NVIDIA driver on your system is too old (found version 12080). Please update your GPU driver...` (torch cu130 incompatible with driver 570.195.03 / CUDA 12.8).
+- Action: stop failed process; reinstall torch cu128 + vllm compatible with driver (using known-good pair from prior session: torch 2.8.0 cu128 + vllm 0.11.0) then retry bounded smoke.
