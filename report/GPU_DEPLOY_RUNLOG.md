@@ -129,3 +129,12 @@ Artifacts on GPU: `results/raw/session_20261211_gpu_deploy/{setup.log,env_versio
 - Target model: `Qwen/Qwen2.5-7B-Instruct` (pinned HF ID). GPU: Brev H100 PCIe 80GB (driver 570.195.03, CUDA 12.8, 350W).
 - Engine: vLLM 0.11.0 + torch 2.8.0+cu128 (cu130 incompatible with driver). Python 3.10 venv `.venv_vllm_cu128`.
 - Will record server cmd/flags/env/git commit/metrics; dry-run before real; warmup+ignore_eos+min_tokens+temp0+unique seeds.
+
+## 2026-12-11 - 7B baseline results (H100 PCIe)
+
+- Model: Qwen/Qwen2.5-7B-Instruct, vLLM 0.11.0, torch 2.8.0+cu128, driver 570.195.03, H100 PCIe 81559MiB 350W.
+- Server: `vllm serve Qwen/Qwen2.5-7B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 32768 --gpu-memory-utilization 0.90 --dtype auto --enable-chunked-prefill --enforce-eager`
+- Prefill (warmup=2, repeats=5, max_tokens=1, peak_tflops=756 PCIe): 512->38.1ms/MFU0.292, 1024->53.0ms/0.406, 2048->90.3ms/0.476, 4096->170.2ms/0.515, 8192->362.3ms/0.507, 16000->752.3ms/0.520, 20000->1008.1ms/0.506. Prompt mismatch +29 tokens (chat template) consistent.
+- Decode (warmup=2, repeats=5, max_tokens=128, ignore_eos+min_tokens=128, temp=0): ctx1024 b1/2/4/8/16 => 89.6/179.8/349.3/667.6/1225.9 tok/s (ITL 10.9-11.8ms); ctx8192 => 87.7/171.4/325.6/595.9/1008.5 tok/s (11.0-14.0ms); ctx16384 => 55.8/162.8/301.5/517.4/820.0 tok/s (11.3-16.2ms). All completions 128 tokens.
+- Metrics snapshot: no preemptions observed (`vllm:num_preemptions_total` 0.0). GPU monitor CSV not captured (pynvml missing in vllm venv).
+- Server stopped; GPU idle verified (0 MiB). Artifacts saved under `results/raw/session_20261211_7b_h100_pcie/` and force-added to git on model-named branch per user request.
