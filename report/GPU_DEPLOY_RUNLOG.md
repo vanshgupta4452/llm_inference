@@ -73,3 +73,20 @@ Needs confirmation before starting real GPU inference:
 1. Run 0.5B smoke (real server) on H100 PCIe (`Qwen/Qwen2.5-0.5B-Instruct`, vLLM) — bounded.
 2. Run controlled 7B baseline (`Qwen/Qwen2.5-7B-Instruct`) with fixed controls (warmup/ignore_eos/min_tokens/temp/repeats>=5) — longer/costlier.
 3. Optional KV/prefix/chunked/load/SGLang experiments per `GPU_RUN_PLAN_NEXT.md`.
+
+## 2026-12-11 (GPU) - env setup (no model server started)
+
+- Ran `bash scripts/setup_gpu_env.sh results/raw/session_20261211_gpu_deploy --install-python-dev` on GPU (venv created, pip upgraded, `requirements.txt` installed). Log: `results/raw/session_20261211_gpu_deploy/setup.log` (on GPU).
+- Captured: `env_versions.txt`, `pip_freeze.txt`, `gpu_identity.txt`, `nvidia_smi_q.txt`, `python_compile_check.txt` on GPU.
+- Result: Python.h exists (`/usr/include/python3.10/Python.h`); torch/vllm **not installed** (requirements-gpu is engine-agnostic); flashinfer check rc=1 (not installed). pytest in venv: `7 passed`.
+- No vLLM/SGLang server started; no model downloaded; no benchmark inference run.
+
+## BLOCKED FOR SAFETY / NEEDS CONFIRMATION
+
+Next action requires starting real GPU inference (costs money). Per AGENTS, test on 0.5B first.
+Proposed bounded 0.5B smoke (after confirmation):
+1. Install vLLM in venv (`pip install vllm`) — downloads large packages; may use GPU for version check.
+2. Start vLLM server: `Qwen/Qwen2.5-0.5B-Instruct` on H100 PCIe (small model) with recorded cmd.
+3. Dry-run then real smoke: `scripts/run_sweep.py --engine vllm --model Qwen/Qwen2.5-0.5B-Instruct --smoke --dry-run/real --output-dir results/raw/session_20261211_gpu_deploy/smoke_0_5b`.
+4. Capture server info/metrics/logs, stop server, archive.
+Awaiting explicit confirmation to proceed with step 1-4.
