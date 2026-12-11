@@ -31,3 +31,18 @@ This log records every step taken on local machine and GPU during the remaining 
 - Branch `gpu-deploy` pushed to origin with baseline docs/config (`69d9269`).
 
 ## 2026-12-11 (GPU) - repo sync/setup (no benchmark jobs)
+
+## 2026-12-11 (GPU) - safe prep (no model/GPU jobs)
+
+- Cloned repo to `~/llm_inference` on GPU host (HTTPS; SSH key not configured on GPU). Checked out `gpu-deploy` @ `cefdf39` then pulled to latest.
+- Confirmed sudo available (needed for python3-dev install if missing).
+- Created session dir: `~/llm_inference/results/raw/session_20261211_gpu_deploy/` (for this deploy session logs; no raw benchmark data yet).
+- Next: capture env + run pytest + dry-run sweep on GPU; then ASK before starting any real vLLM model server (GPU job/cost).
+
+## 2026-12-11 (local) - code fixes (prep for next measured run)
+
+Planned/implemented before any new GPU model run:
+- `scripts/setup_gpu_env.sh` added (python-dev/venv/deps/flashinfer check/compile check/env capture).
+- (pending in this pass) bench measurement controls: warmup, ignore_eos/min_tokens, deterministic sampling flag exposure, decode unique seeds, gpu_monitor append, pred_vs_measured join improvements.
+
+Note: No real vLLM/SGLang server started on GPU in this session so far; only repo clone + pytest check.

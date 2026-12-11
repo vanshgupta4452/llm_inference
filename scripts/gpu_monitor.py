@@ -5,6 +5,7 @@ import argparse
 import csv
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 
 def main() -> None:
@@ -12,6 +13,7 @@ def main() -> None:
     p.add_argument("--interval", type=float, default=1.0)
     p.add_argument("--out", required=True)
     p.add_argument("--duration", type=float, default=None, help="Seconds; default runs until Ctrl-C")
+    p.add_argument("--append", action="store_true", help="Append rows to existing CSV instead of overwriting")
     args = p.parse_args()
 
     try:
@@ -29,9 +31,13 @@ def main() -> None:
         "gpu_util_pct", "mem_util_pct", "mem_used_mb", "mem_total_mb", "temp_c",
     ]
     t0 = time.time()
-    with open(args.out, "w", newline="") as f:
+    outp = Path(args.out)
+    outp.parent.mkdir(parents=True, exist_ok=True)
+    mode = "a" if args.append and outp.exists() else "w"
+    with open(outp, mode, newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
+        if mode == "w":
+            w.writeheader()
         try:
             while True:
                 mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
