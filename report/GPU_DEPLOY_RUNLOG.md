@@ -138,3 +138,11 @@ Artifacts on GPU: `results/raw/session_20261211_gpu_deploy/{setup.log,env_versio
 - Decode (warmup=2, repeats=5, max_tokens=128, ignore_eos+min_tokens=128, temp=0): ctx1024 b1/2/4/8/16 => 89.6/179.8/349.3/667.6/1225.9 tok/s (ITL 10.9-11.8ms); ctx8192 => 87.7/171.4/325.6/595.9/1008.5 tok/s (11.0-14.0ms); ctx16384 => 55.8/162.8/301.5/517.4/820.0 tok/s (11.3-16.2ms). All completions 128 tokens.
 - Metrics snapshot: no preemptions observed (`vllm:num_preemptions_total` 0.0). GPU monitor CSV not captured (pynvml missing in vllm venv).
 - Server stopped; GPU idle verified (0 MiB). Artifacts saved under `results/raw/session_20261211_7b_h100_pcie/` and force-added to git on model-named branch per user request.
+
+## 2026-12-11 - Optimization pass (user requested: optimize both models, reduce response time)
+
+Plan:
+- 0.5B (Qwen/Qwen2.5-0.5B-Instruct): run baseline (enforce-eager) vs optimized (no enforce-eager / cudagraph path, chunked prefill) on same matrix; save artifacts.
+- 7B (Qwen/Qwen2.5-7B-Instruct): run optimized (no enforce-eager) vs existing eager baseline; save artifacts.
+- Keep same measurement controls (warmup, repeats, ignore_eos/min_tokens, temp0).
+- Save results on model-named branches and push.
