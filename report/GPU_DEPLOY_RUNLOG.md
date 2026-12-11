@@ -103,3 +103,19 @@ Plan: install vllm in venv, start Qwen/Qwen2.5-0.5B-Instruct server, dry-run the
 - Started server: `vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 4096 --gpu-memory-utilization 0.80 --dtype auto --enforce-eager` (background, log `results/raw/session_20261211_gpu_deploy/smoke_0_5b/server.log`).
 - Result: **FAILED** before model load. Root cause: `RuntimeError: The NVIDIA driver on your system is too old (found version 12080). Please update your GPU driver...` (torch cu130 incompatible with driver 570.195.03 / CUDA 12.8).
 - Action: stop failed process; reinstall torch cu128 + vllm compatible with driver (using known-good pair from prior session: torch 2.8.0 cu128 + vllm 0.11.0) then retry bounded smoke.
+
+### 0.5B smoke attempt 2 (SUCCESS, bounded)
+
+- Driver constraint discovered: installed vllm 0.31.0 pulled torch 2.13.0+cu130; server failed with `NVIDIA driver ... too old (found version 12080)` on driver 570.195.03. Stopped process.
+- Fix: created `.venv_vllm_cu128`, installed `torch==2.8.0+cu128` + `vllm==0.11.0` (matching prior successful session), then `transformers==4.57.6` (4.49 incompatible with vllm 0.11.0; 5.x broke Qwen2Tokenizer attribute).
+- Server started (enforce-eager): `vllm serve Qwen/Qwen2.5-0.5B-Instruct --host 127.0.0.1 --port 8000 --max-model-len 4096 --gpu-memory-utilization 0.80 --dtype auto --enforce-eager`. `/health` 200, `/version` = `0.11.0`.
+- Server info captured: `results/raw/session_20261211_gpu_deploy/smoke_0_5b/server_info_vllm_Qwen_Qwen2.5-0.5B-Instruct_2026-12-11T08-39-48.397728+00-00.json`.
+- Dry-run sweep: pass (`smoke_0_5b/` run_meta + dry-run prefill/decode JSON).
+- Real smoke sweep (`smoke_0_5b_real/`): pass.
+  - Prefill (2 repeats): len 512 mean TTFT 0.321s, mismatch +29 tokens; len 2048 mean TTFT 0.0366s, mismatch +29 tokens (first 512 included warm/model-load jitter visible; small smoke only).
+  - Decode (1 repeat, ctx 1024): batch1 TPS 106.9 ITL~8.19ms; batch2 TPS 212.8 ITL~7.74ms; batch4 TPS 375.0 ITL~8.44ms.
+  - `/metrics` showed no preemptions, 0 running/waiting after run. GPU mem ~65GB during serve, 0% util / 0 MiB after stop.
+- Bug found/fixed during run: `bench/common.py` missing `temperature` arg used by new measurement controls; fixed (`84f8663`) and pulled on GPU.
+- Server stopped; GPU idle confirmed.
+
+Artifacts on GPU: `results/raw/session_20261211_gpu_deploy/{setup.log,env_versions.txt,pip_freeze.txt,gpu_identity.txt,nvidia_smi_q.txt,python_compile_check.txt,torch_cu128_install.log,vllm_0110_install.log,transformers_fix.log,smoke_0_5b/,smoke_0_5b_real/}`.
