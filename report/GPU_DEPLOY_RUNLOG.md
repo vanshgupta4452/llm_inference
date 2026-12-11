@@ -22,3 +22,12 @@ This log records every step taken on local machine and GPU during the remaining 
 3. Run local (CPU) validation (`pytest calc/tests`) and regenerate/extend analysis where safe (no raw edits).
 4. Run bounded GPU smoke on 0.5B (dry-run then real) and capture artifacts.
 5. Run controlled 7B baseline only after smoke gates pass and with bounded scope; document every command/result.
+
+## 2026-12-11 (local) - validation + repo prep
+
+- `PYTHONPATH=. pytest calc/tests -q` => `7 passed in 0.01s`.
+- Created `scripts/setup_gpu_env.sh` (venv + requirements install + flashinfer/python.h compile check + env capture) for reproducible GPU setup.
+- GPU inspected via Brev exec (no jobs started): H100 PCIe 81559 MiB, driver 570.195.03, CUDA 12.8, power limit 350W, idle ~50W, Python 3.10.12, git 2.34.1, nvcc not on PATH, no existing repo on GPU.
+- Branch `gpu-deploy` pushed to origin with baseline docs/config (`69d9269`).
+
+## 2026-12-11 (GPU) - repo sync/setup (no benchmark jobs)
