@@ -46,3 +46,30 @@ Planned/implemented before any new GPU model run:
 - (pending in this pass) bench measurement controls: warmup, ignore_eos/min_tokens, deterministic sampling flag exposure, decode unique seeds, gpu_monitor append, pred_vs_measured join improvements.
 
 Note: No real vLLM/SGLang server started on GPU in this session so far; only repo clone + pytest check.
+
+Commands/results (GPU, via `brev exec lesser-beige-puffin`):
+- `git clone https://github.com/vanshgupta4452/llm_inference.git ~/llm_inference` (HTTPS; SSH host key unavailable on GPU) — OK.
+- `git checkout gpu-deploy && git pull --ff-only` — HEAD `10003a1` then `b488ae5` after local push.
+- Env capture:
+  - `nvidia-smi --query-gpu=name,memory.total,driver_version,power.limit --format=csv,noheader` => `NVIDIA H100 PCIe, 81559 MiB, 570.195.03, 350.00 W`
+  - `nvidia-smi -q -d MEMORY,POWER` => H100 PCIe, 81559 MiB FB total, 0 MiB used at check, power limit/current 350W, idle ~50.5W (saved to `results/raw/session_20261211_gpu_deploy/nvidia_smi_q.txt` on GPU)
+  - `python3 --version` => `Python 3.10.12`
+  - `nvcc` not on PATH; CUDA 12.8 reported by nvidia-smi
+  - `df -h /` => 97G total, 21G used, 77G avail
+- `PYTHONPATH=. python3 -m pytest calc/tests -q` on GPU => FAILED (`/usr/bin/python3: No module named pytest`) (pytest not installed in system python). Local machine pytest passed (7 passed).
+
+## Code changes made (this machine, pushed to gpu-deploy)
+
+- `b488ae5` measurement controls: `bench/prefill_sweep.py` + `bench/decode_sweep.py` now support `--warmup`, `--ignore-eos`, `--min-tokens`, `--temperature`; decode uses unique seed per repeat (reduces prefix-cache contamination); `scripts/gpu_monitor.py` supports `--append`.
+- `cefdf39` added `scripts/setup_gpu_env.sh` (python-dev/venv/deps/flashinfer check/compile check/env capture).
+- `10003a1` updated `SESSION_STATE.md` and `COST_LOG.md` (recorded measured 8B session window/TBD cost; noted gaps).
+- `69d9269` added analysis/plan docs and Qwen config/prediction row.
+
+## Remaining (needs user confirmation before GPU spend/jobs)
+
+Per AGENTS: "Do not start long GPU jobs without asking me" and "test on 0.5B model first, add --dry-run".
+Safe next steps I can do now without starting model server: install venv/deps on GPU via `scripts/setup_gpu_env.sh`, run dry-run sweep, run pytest in venv.
+Needs confirmation before starting real GPU inference:
+1. Run 0.5B smoke (real server) on H100 PCIe (`Qwen/Qwen2.5-0.5B-Instruct`, vLLM) — bounded.
+2. Run controlled 7B baseline (`Qwen/Qwen2.5-7B-Instruct`) with fixed controls (warmup/ignore_eos/min_tokens/temp/repeats>=5) — longer/costlier.
+3. Optional KV/prefix/chunked/load/SGLang experiments per `GPU_RUN_PLAN_NEXT.md`.
