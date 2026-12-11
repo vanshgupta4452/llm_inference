@@ -1,0 +1,24 @@
+# GPU Deploy Run Log (branch: gpu-deploy)
+
+This log records every step taken on local machine and GPU during the remaining execution. All claims must be backed by files under `results/` or command outputs referenced here.
+
+## 2026-12-11 (local) - Session start / baseline
+
+- Local repo: `/home/vansh/llm_inference/repo`, branch created: `gpu-deploy` from `main` (`dd74ed2`).
+- Existing uncommitted work carried into branch: updated `COST_LOG.md`, `report/REPORT.md`, `results/predictions.csv`; added `GPU_RUN_PLAN_NEXT.md`, `models/qwen2.5-7b.json`, `report/H100_SESSION_20261125_ANALYSIS.md`.
+- Existing measured artifacts (local, untracked by git due results/raw ignore): `results/raw/session_20261125T142000Z/` (prefill/decode/server/gpu csv/summary/plots). External tarball: `/home/vansh/llm_results/session_20261125T142000Z_8b.tar.gz`.
+- GPU access check (Brev): `brev exec lesser-beige-puffin ...` **CONNECTED**.
+  - Host: `brev-a2g64ibltv` (user `shadeform`)
+  - GPU (nvidia-smi): `NVIDIA H100 PCIe, 81559 MiB, driver 570.195.03`
+  - Power/memory (nvidia-smi -q): 81559 MiB total, 0 MiB used at check, power limit 350W (min 200 / max 350 / default 310), idle ~50.5W
+  - CUDA (nvidia-smi): 12.8; `nvcc` not on PATH
+  - Python: 3.10.12; disk: `/dev/vda1 97G total, 21G used, 77G avail`
+  - No `/workspace`; no existing `~/llm_inference` repo on GPU.
+- Safety note: per AGENTS.md, no long GPU jobs without asking; test on 0.5B first; add `--dry-run` before real runs.
+
+## Planned next steps
+1. Push baseline docs/code state to `gpu-deploy`.
+2. Clone repo on GPU, create Python venv, install pinned deps (include python-dev fix / FlashInfer note), record exact env.
+3. Run local (CPU) validation (`pytest calc/tests`) and regenerate/extend analysis where safe (no raw edits).
+4. Run bounded GPU smoke on 0.5B (dry-run then real) and capture artifacts.
+5. Run controlled 7B baseline only after smoke gates pass and with bounded scope; document every command/result.
